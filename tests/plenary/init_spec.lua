@@ -58,8 +58,41 @@ describe("init", function()
       assert.equals(require('todo-ai.tmux'), init._backend(env({ TMUX = '/tmp/tmux' })))
     end)
 
-    it("errors outside both", function()
+    it("uses herdr-app outside herdr and tmux", function()
+      assert.equals(require('todo-ai.herdr_app'), init._backend(env({ HC_TERMINAL_ID = 't2' })))
+    end)
+
+    -- herdr-app is the outer terminal: tmux or herdr inside one inherit its id.
+    it("prefers tmux and herdr running inside a herdr-app terminal", function()
+      assert.equals(require('todo-ai.tmux'),
+        init._backend(env({ HC_TERMINAL_ID = 't2', TMUX = '/tmp/tmux' })))
+      assert.equals(require('todo-ai.herdr'),
+        init._backend(env({ HC_TERMINAL_ID = 't2', HERDR_ENV = '1' })))
+    end)
+
+    it("errors outside all of them", function()
       assert.has_error(function() init._backend(env({})) end)
+    end)
+  end)
+
+  describe("remote_identity", function()
+    local saved
+    before_each(function()
+      saved = { vim.env.HERDR_ENV, vim.env.TMUX, vim.env.TMUX_PANE, vim.env.HC_TERMINAL_ID }
+      vim.env.HERDR_ENV, vim.env.TMUX, vim.env.TMUX_PANE = nil, nil, nil
+    end)
+    after_each(function()
+      vim.env.HERDR_ENV, vim.env.TMUX, vim.env.TMUX_PANE, vim.env.HC_TERMINAL_ID = unpack(saved, 1, 4)
+    end)
+
+    it("reports the editor's pane from its backend", function()
+      vim.env.HC_TERMINAL_ID = 't2'
+      assert.equals('t2', init.remote_identity().pane)
+    end)
+
+    it("reports no pane outside a multiplexer", function()
+      vim.env.HC_TERMINAL_ID = nil
+      assert.is_nil(init.remote_identity().pane)
     end)
   end)
 
@@ -234,10 +267,10 @@ describe("init", function()
     end)
 
     it("reports its cwd and pane", function()
-      local saved = vim.env.HERDR_PANE_ID
-      vim.env.HERDR_PANE_ID = 'w1:p2'
+      local env, pane = vim.env.HERDR_ENV, vim.env.HERDR_PANE_ID
+      vim.env.HERDR_ENV, vim.env.HERDR_PANE_ID = '1', 'w1:p2'
       local id = init.remote_identity()
-      vim.env.HERDR_PANE_ID = saved
+      vim.env.HERDR_ENV, vim.env.HERDR_PANE_ID = env, pane
       assert.same({ cwd = vim.fn.getcwd(), pane = 'w1:p2' }, id)
     end)
   end)

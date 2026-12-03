@@ -1,0 +1,5 @@
+{"hidden_finished":0,"machines":[{"name":"studio","state":"connected"}],"terminals":[
+{"address":"t1","agent":"claude-code","cwd":"/work","state":"live","status":"idle","turn":3,"where":"App / 1"},
+{"address":"t2","agent":"fish","cwd":"/work/app","state":"live","turn":0,"where":"App / 1"},
+{"address":"t3","agent":"pi","cwd":"/work/app/api","name":"reviewer","state":"live","status":"working","turn":1,"where":"App / api"}
+]}

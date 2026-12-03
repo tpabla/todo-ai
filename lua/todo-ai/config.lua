@@ -4,7 +4,7 @@ M.defaults = {
   tag = 'AGENT',
 
   -- Agent started when <leader>tc finds none: a herdr agent kind, or the
-  -- command run in a new tmux pane
+  -- command run in a new herdr-app terminal or tmux pane
   agent = 'claude',
   split = 'right', -- 'right' or 'down'
 

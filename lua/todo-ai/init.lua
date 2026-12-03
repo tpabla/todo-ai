@@ -47,12 +47,16 @@ end
 
 -- Backend + side effects ------------------------------------------------------
 
--- herdr wins when both are present: herdr panes can run inside tmux.
+-- Innermost first: herdr panes can run inside tmux, and both can run inside a
+-- herdr-app terminal, inheriting its env.
+local BACKENDS = { 'todo-ai.herdr', 'todo-ai.tmux', 'todo-ai.herdr_app' }
+
 function M._backend(getenv)
-    getenv = getenv or os.getenv
-    if getenv('HERDR_ENV') == '1' then return require('todo-ai.herdr') end
-    if getenv('TMUX') then return require('todo-ai.tmux') end
-    error('todo-ai: run Neovim inside herdr or tmux', 0)
+    for _, name in ipairs(BACKENDS) do
+        local backend = require(name)
+        if backend.available(getenv) then return backend end
+    end
+    error('todo-ai: run Neovim inside herdr, herdr-app or tmux', 0)
 end
 
 -- deps is injectable so the flows are testable without herdr or tmux.
@@ -216,9 +220,10 @@ end
 
 -- { cwd, pane }: lets `todo-ai` place this editor in a tab and workspace.
 function M.remote_identity()
+    local ok, backend = pcall(M._backend)
     return {
         cwd = vim.fn.getcwd(),
-        pane = os.getenv('HERDR_PANE_ID') or os.getenv('TMUX_PANE'),
+        pane = ok and backend.self_pane() or nil,
     }
 end
 

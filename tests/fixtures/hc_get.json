@@ -1,0 +1,1 @@
+{"address":"t2","argv":["/opt/homebrew/bin/fish","-l"],"cwd":"/work/app","exit_code":null,"foreground":{"argv":["nvim"],"cwd":"/work/app","name":"nvim","pid":4242},"keep":true,"labels":{"herdr.space":"sp1","herdr.tab":"tb1","where":"App / 1"},"name":null,"state":"live","title":"nvim"}

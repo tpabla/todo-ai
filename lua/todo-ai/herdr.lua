@@ -3,19 +3,12 @@
 --
 -- An agent is { id, kind, cwd, title, name }; id is a herdr pane id (w1:p2).
 
+local backend = require('todo-ai.backend')
+
 local M = {}
 
-local function default_run(argv)
-    local r = vim.system(argv, { text = true }):wait()
-    if r.code ~= 0 then
-        error(string.format('todo-ai: %s failed: %s', table.concat(argv, ' ', 1, 3),
-            vim.trim(r.stderr ~= '' and r.stderr or r.stdout)), 0)
-    end
-    return r.stdout
-end
-
 local function call(run, ...)
-    return vim.json.decode((run or default_run)({ 'herdr', ... })).result
+    return vim.json.decode((run or backend.run)({ 'herdr', ... })).result
 end
 
 local function to_agent(a)
@@ -28,8 +21,8 @@ local function to_agent(a)
     }
 end
 
-function M.available()
-    return os.getenv('HERDR_ENV') == '1'
+function M.available(getenv)
+    return (getenv or os.getenv)('HERDR_ENV') == '1'
 end
 
 function M.self_pane()
@@ -51,20 +44,6 @@ function M.list(run)
     return agents
 end
 
--- Names must match [a-z][a-z0-9_-]{0,31} and be unique among live agents.
-local function agent_name(cwd, taken)
-    local base = vim.fs.basename(cwd):lower():gsub('[^a-z0-9_-]', '-')
-    if not base:match('^[a-z]') then base = 'agent-' .. base end
-    base = base:sub(1, 28)
-
-    local name, n = base, 1
-    while taken[name] do
-        n = n + 1
-        name = base .. '-' .. n
-    end
-    return name
-end
-
 -- Splits the editor's pane and starts an agent of `kind` in it, named so it
 -- is unique among live agents (herdr requires that).
 -- opts: { kind, cwd, direction }. Returns the new agent.
@@ -73,7 +52,7 @@ function M.spawn(opts, run)
     for _, a in ipairs(call(run, 'agent', 'list').agents) do
         if a.name then taken[a.name] = true end
     end
-    local name = agent_name(opts.cwd, taken)
+    local name = backend.unique_name(opts.cwd, taken)
 
     local pane = call(run, 'pane', 'split', '--current', '--direction', opts.direction,
         '--cwd', opts.cwd, '--no-focus').pane.pane_id

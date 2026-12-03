@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Neovim **0.10+**, running inside [herdr](https://herdr.dev) or tmux
+- Neovim **0.10+**, running inside [herdr](https://herdr.dev) (TUI or herdr-app) or tmux
 - A coding agent: Claude Code, pi, codex, …
 - [diffview.nvim](https://github.com/sindrets/diffview.nvim) for `todo-ai diff`
 
@@ -52,13 +52,13 @@ To skip permission prompts in Claude Code, allow `Bash(todo-ai:*)`.
 
 ## Verify
 
-1. In herdr or tmux, open Neovim and press `<leader>tc` — an agent starts beside it
+1. In herdr, herdr-app or tmux, open Neovim and press `<leader>tc` — an agent starts beside it
 2. Select a few lines, press `<leader>ti`, ask "what does this do?"
 3. In the agent's pane: `todo-ai which` prints this editor and `(attached)`
 
 ## Troubleshooting
 
-**`todo-ai: run Neovim inside herdr or tmux`** — start Neovim inside one.
+**`todo-ai: run Neovim inside herdr, herdr-app or tmux`** — start Neovim inside one.
 
 **`todo-ai: no editor running`** — no editor with this plugin loaded is running. Check `:lua =require('todo-ai').remote_identity()` in Neovim.
 
