@@ -27,7 +27,9 @@ function M.setup(opts)
     -- Highlight AGENT: (or custom tag) comments
     local tag = config.get('tag')
     vim.api.nvim_set_hl(0, 'TodoAI', { fg = '#ff79c6', bold = true })
+    vim.api.nvim_set_hl(0, 'TodoAITag', { fg = '#000000', bg = '#ff79c6', bold = true })
     local hl_pattern = [[\C\<]] .. tag .. [[:.\+]]
+    local tag_pattern = [[\C\<]] .. tag .. ':'
     vim.api.nvim_create_autocmd({ 'BufWinEnter', 'FileType' }, {
         group = group,
         callback = function()
@@ -36,6 +38,7 @@ function M.setup(opts)
                 if m.group == 'TodoAI' then return end
             end
             vim.fn.matchadd('TodoAI', hl_pattern, 10)
+            vim.fn.matchadd('TodoAITag', tag_pattern, 11)
         end,
     })
 
