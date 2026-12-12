@@ -33,10 +33,11 @@ function M.list(run)
 end
 
 -- Splits the editor's window and runs `kind` in the new pane.
--- opts: { kind, cwd, direction }. Returns the new agent.
+-- opts: { kind, cwd, direction, size }. Returns the new agent.
 function M.spawn(opts, run)
     local id = vim.trim((run or backend.run)({ 'tmux', 'split-window',
-        opts.direction == 'down' and '-v' or '-h', '-t', M.self_pane(), '-c', opts.cwd,
+        opts.direction == 'down' and '-v' or '-h', '-l', backend.percent(opts.size) .. '%',
+        '-t', M.self_pane(), '-c', opts.cwd,
         -- exec so the pane's command is the agent, not the shell running it,
         -- which is what list() matches on
         '-P', '-F', '#{pane_id}', 'exec ' .. opts.kind }))

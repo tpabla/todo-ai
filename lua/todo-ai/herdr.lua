@@ -46,7 +46,7 @@ end
 
 -- Splits the editor's pane and starts an agent of `kind` in it, named so it
 -- is unique among live agents (herdr requires that).
--- opts: { kind, cwd, direction }. Returns the new agent.
+-- opts: { kind, cwd, direction, size }. Returns the new agent.
 function M.spawn(opts, run)
     local taken = {}
     for _, a in ipairs(call(run, 'agent', 'list').agents) do
@@ -54,8 +54,9 @@ function M.spawn(opts, run)
     end
     local name = backend.unique_name(opts.cwd, taken)
 
+    -- herdr's ratio is the share the split pane (the editor's) keeps
     local pane = call(run, 'pane', 'split', '--current', '--direction', opts.direction,
-        '--cwd', opts.cwd, '--no-focus').pane.pane_id
+        '--ratio', tostring(1 - opts.size), '--cwd', opts.cwd, '--no-focus').pane.pane_id
     call(run, 'agent', 'start', name, '--kind', opts.kind, '--pane', pane)
 
     return { id = pane, kind = opts.kind, cwd = opts.cwd, name = name }

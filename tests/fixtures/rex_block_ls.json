@@ -1,0 +1,8 @@
+{"blocks":[
+{"block_id":"block:ed1","label":"shell","creator_name":"com.superlogical.terminal","flavor":"com.superlogical.terminal.shell","host_id":"h1","placement":"placed","window_id":"window:w1","owner":"client:c1"},
+{"block_id":"block:ag1","label":"shell","creator_name":"com.superlogical.terminal","flavor":"com.superlogical.terminal.shell","host_id":"h1","placement":"placed","window_id":"window:w1","owner":"client:c1"},
+{"block_id":"block:sh1","label":"shell","creator_name":"com.superlogical.terminal","flavor":"com.superlogical.terminal.shell","host_id":"h1","placement":"placed","window_id":"window:w2","owner":"client:c1"},
+{"block_id":"block:ag2","label":"reviewer","creator_name":"com.superlogical.terminal","flavor":"com.superlogical.terminal.shell","host_id":"h1","placement":"placed","window_id":"window:w2","owner":"client:c1"},
+{"block_id":"block:gone","label":"shell","creator_name":"com.superlogical.terminal","flavor":"com.superlogical.terminal.shell","host_id":"h1","placement":"placed","window_id":"window:w2","owner":"client:c1"},
+{"block_id":"block:fs1","label":"files","creator_name":"com.superlogical.fs","flavor":"com.superlogical.fs.fs","host_id":"h1","placement":"placed","window_id":"window:w2","owner":"client:c1"}
+]}

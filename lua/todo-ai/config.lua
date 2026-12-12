@@ -4,12 +4,15 @@ M.defaults = {
   tag = 'AGENT',
 
   -- Agent started when <leader>tc finds none: a herdr agent kind, or the
-  -- command run in a new herdr-app terminal or tmux pane
+  -- command run in a new herdr-app terminal, Rex block or tmux pane
   agent = 'claude',
-  split = 'right', -- 'right' or 'down'
+  split = 'down', -- 'down' or 'right'
+  -- Share of the split given to the spawned agent; the editor keeps the rest.
+  -- herdr-app places panes at its own size and ignores this.
+  split_size = 0.3,
 
-  -- Foreground commands treated as agents when discovering tmux panes. herdr
-  -- detects agents itself and ignores this.
+  -- Foreground commands treated as agents when discovering Rex blocks and
+  -- tmux panes. herdr detects agents itself and ignores this.
   agent_commands = { 'claude', 'pi', 'codex', 'opencode', 'gemini', 'amp' },
 
   -- Share of the window height taken by the slides split

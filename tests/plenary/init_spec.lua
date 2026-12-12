@@ -70,6 +70,22 @@ describe("init", function()
         init._backend(env({ HC_TERMINAL_ID = 't2', HERDR_ENV = '1' })))
     end)
 
+    it("uses Rex outside herdr and tmux", function()
+      assert.equals(require('todo-ai.rex'), init._backend(env({ REX_BLOCK = 'block:b1' })))
+    end)
+
+    it("prefers tmux and herdr running inside a Rex block", function()
+      assert.equals(require('todo-ai.tmux'),
+        init._backend(env({ REX_BLOCK = 'block:b1', TMUX = '/tmp/tmux' })))
+      assert.equals(require('todo-ai.herdr'),
+        init._backend(env({ REX_BLOCK = 'block:b1', HERDR_ENV = '1' })))
+    end)
+
+    it("prefers Rex over herdr-app", function()
+      assert.equals(require('todo-ai.rex'),
+        init._backend(env({ REX_BLOCK = 'block:b1', HC_TERMINAL_ID = 't2' })))
+    end)
+
     it("errors outside all of them", function()
       assert.has_error(function() init._backend(env({})) end)
     end)
@@ -78,11 +94,11 @@ describe("init", function()
   describe("remote_identity", function()
     local saved
     before_each(function()
-      saved = { vim.env.HERDR_ENV, vim.env.TMUX, vim.env.TMUX_PANE, vim.env.HC_TERMINAL_ID }
-      vim.env.HERDR_ENV, vim.env.TMUX, vim.env.TMUX_PANE = nil, nil, nil
+      saved = { vim.env.HERDR_ENV, vim.env.TMUX, vim.env.TMUX_PANE, vim.env.HC_TERMINAL_ID, vim.env.REX_BLOCK }
+      vim.env.HERDR_ENV, vim.env.TMUX, vim.env.TMUX_PANE, vim.env.REX_BLOCK = nil, nil, nil, nil
     end)
     after_each(function()
-      vim.env.HERDR_ENV, vim.env.TMUX, vim.env.TMUX_PANE, vim.env.HC_TERMINAL_ID = unpack(saved, 1, 4)
+      vim.env.HERDR_ENV, vim.env.TMUX, vim.env.TMUX_PANE, vim.env.HC_TERMINAL_ID, vim.env.REX_BLOCK = unpack(saved, 1, 5)
     end)
 
     it("reports the editor's pane from its backend", function()
@@ -102,7 +118,7 @@ describe("init", function()
       local d, shown = deps(b, 1)
       local attached
       init.pick(d, function(a) attached = a end)
-      assert.same({ 'spawn', { kind = 'claude', cwd = '/w/app', direction = 'right' } }, b.calls[1])
+      assert.same({ 'spawn', { kind = 'claude', cwd = '/w/app', direction = 'down', size = 0.3 } }, b.calls[1])
       assert.is_nil(shown())
       assert.equals('w1:p9', attached.id)
       assert.equals('/s/me', read(dir .. '/w1:p9'))

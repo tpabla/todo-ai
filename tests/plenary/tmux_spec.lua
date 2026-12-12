@@ -68,13 +68,13 @@ describe("tmux", function()
 
   it("spawns the agent in a split beside the editor", function()
     local run, calls = runner('%9\n')
-    local agent = tmux.spawn({ kind = 'claude', cwd = '/w/app', direction = 'right' }, run)
-    assert.same({ 'tmux', 'split-window', '-h', '-t', '%2', '-c', '/w/app',
+    local agent = tmux.spawn({ kind = 'claude', cwd = '/w/app', direction = 'right', size = 0.3 }, run)
+    assert.same({ 'tmux', 'split-window', '-h', '-l', '30%', '-t', '%2', '-c', '/w/app',
       '-P', '-F', '#{pane_id}', 'exec claude' }, calls[1])
     assert.same({ id = '%9', kind = 'claude', cwd = '/w/app' }, agent)
 
     run, calls = runner('%9\n')
-    tmux.spawn({ kind = 'pi', cwd = '/w/app', direction = 'down' }, run)
+    tmux.spawn({ kind = 'pi', cwd = '/w/app', direction = 'down', size = 0.3 }, run)
     assert.equals('-v', calls[1][3])
   end)
 end)

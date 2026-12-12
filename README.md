@@ -1,6 +1,6 @@
 # todo-ai
 
-Pair Neovim with any coding agent running beside it in [herdr](https://herdr.dev) (TUI or herdr-app) or tmux. Send it code from your editor; let it open files, highlight ranges and walk you through code in your editor. Review its changes with [diffview.nvim](https://github.com/sindrets/diffview.nvim).
+Pair Neovim with any coding agent running beside it in [herdr](https://herdr.dev) (TUI or herdr-app), Rex or tmux. Send it code from your editor; let it open files, highlight ranges and walk you through code in your editor. Review its changes with [diffview.nvim](https://github.com/sindrets/diffview.nvim).
 
 No harness-specific code: Claude Code, pi, codex or anything else works through one CLI and one skill.
 
@@ -21,7 +21,7 @@ No harness-specific code: Claude Code, pi, codex or anything else works through 
 └────────────────────────────────────────────────────────────────────┘
 ```
 
-`<leader>tc` attaches the editor to an agent in the same herdr workspace, herdr-app space or tmux session, starting one if there is none. The agent's `todo-ai` command then always reaches that editor.
+`<leader>tc` attaches the editor to an agent in the same herdr workspace, herdr-app space, Rex session or tmux session, starting one if there is none. The agent's `todo-ai` command then always reaches that editor.
 
 ## Usage
 
@@ -66,9 +66,10 @@ def process(data):
 
 ```lua
 require("todo-ai").setup({
-  agent = "claude",          -- started when none exists: a herdr agent kind, or the command run by herdr-app / tmux
-  split = "right",           -- "right" | "down"
-  agent_commands = { "claude", "pi", "codex", "opencode", "gemini", "amp" }, -- tmux discovery
+  agent = "claude",          -- started when none exists: a herdr agent kind, or the command run by herdr-app / Rex / tmux
+  split = "down",            -- "down" | "right"
+  split_size = 0.3,          -- agent's share of the split; the editor keeps the rest (herdr-app uses its own size)
+  agent_commands = { "claude", "pi", "codex", "opencode", "gemini", "amp" }, -- Rex and tmux discovery
   tag = "AGENT",
   reload_interval_ms = 1000,
 })

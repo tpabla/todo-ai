@@ -1,4 +1,4 @@
--- Shared by the multiplexer backends (herdr, tmux, herdr_app).
+-- Shared by the multiplexer backends (herdr, tmux, rex, herdr_app).
 
 local M = {}
 
@@ -11,6 +11,11 @@ function M.run(argv)
             vim.trim(r.stderr ~= '' and r.stderr or r.stdout)), 0)
     end
     return r.stdout
+end
+
+-- A 0-1 share as a whole percent string: 0.3 -> '30'.
+function M.percent(share)
+    return tostring(math.floor(share * 100 + 0.5))
 end
 
 -- A name from cwd's basename matching [a-z][a-z0-9_-]{0,31}, suffixed -2, -3,

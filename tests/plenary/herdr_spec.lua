@@ -71,14 +71,14 @@ describe("herdr.spawn", function()
       ['pane split'] = fixture('herdr_pane_split.json'),
       ['agent start'] = '{}',
     })
-    local agent = herdr.spawn({ kind = 'claude', cwd = cwd, direction = 'right' }, run)
+    local agent = herdr.spawn({ kind = 'claude', cwd = cwd, direction = 'right', size = 0.3 }, run)
     return agent, calls
   end
 
   it("splits the editor's pane and starts the agent in it", function()
     local agent, calls = spawn_with('/work/app')
     assert.same({ 'herdr', 'pane', 'split', '--current', '--direction', 'right',
-      '--cwd', '/work/app', '--no-focus' }, find(calls, 'pane split'))
+      '--ratio', '0.7', '--cwd', '/work/app', '--no-focus' }, find(calls, 'pane split'))
     local start = find(calls, 'agent start')
     assert.same({ '--kind', 'claude', '--pane', 'w1:p9' }, vim.list_slice(start, 5, 8))
     assert.same({ id = 'w1:p9', kind = 'claude', cwd = '/work/app', name = start[4] }, agent)
@@ -110,7 +110,7 @@ describe("herdr.spawn", function()
       ['agent start'] = function() error('agent_not_ready') end,
     })
     assert.has_error(function()
-      herdr.spawn({ kind = 'claude', cwd = '/work/app', direction = 'right' }, run)
+      herdr.spawn({ kind = 'claude', cwd = '/work/app', direction = 'right', size = 0.3 }, run)
     end)
   end)
 end)

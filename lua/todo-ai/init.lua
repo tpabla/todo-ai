@@ -51,15 +51,15 @@ end
 -- Backend + side effects ------------------------------------------------------
 
 -- Innermost first: herdr panes can run inside tmux, and both can run inside a
--- herdr-app terminal, inheriting its env.
-local BACKENDS = { 'todo-ai.herdr', 'todo-ai.tmux', 'todo-ai.herdr_app' }
+-- Rex block or a herdr-app terminal, inheriting its env.
+local BACKENDS = { 'todo-ai.herdr', 'todo-ai.tmux', 'todo-ai.rex', 'todo-ai.herdr_app' }
 
 function M._backend(getenv)
     for _, name in ipairs(BACKENDS) do
         local backend = require(name)
         if backend.available(getenv) then return backend end
     end
-    error('todo-ai: run Neovim inside herdr, herdr-app or tmux', 0)
+    error('todo-ai: run Neovim inside herdr, herdr-app, Rex or tmux', 0)
 end
 
 -- deps is injectable so the flows are testable without herdr or tmux.
@@ -195,6 +195,7 @@ function M._spawn(deps)
         kind = config.get('agent'),
         cwd = deps.cwd(),
         direction = config.get('split'),
+        size = config.get('split_size'),
     })
 end
 
