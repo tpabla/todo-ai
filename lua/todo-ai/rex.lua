@@ -14,6 +14,15 @@ local function rex(run, ...)
         { luanil = { object = true, array = true } })
 end
 
+-- Which agent command a process is. A native claude install is a symlink to
+-- a file named after its version, so the process name alone is not enough.
+local function agent_kind(process, commands)
+    for _, candidate in ipairs({ process.name, process.argv0, process.invoked_path }) do
+        local base = vim.fs.basename(candidate)
+        if vim.tbl_contains(commands, base) then return base end
+    end
+end
+
 function M.available(getenv)
     return (getenv or os.getenv)('REX_BLOCK') ~= nil
 end
@@ -32,11 +41,12 @@ function M.list(run)
         -- a block can close between ls and call
         local ok, p = pcall(rex, run, 'block', 'call', '-b', b.block_id, 'process')
         local fg = b.creator_name == TERMINAL and ok and p.foreground
-        if fg and vim.tbl_contains(commands, fg.name) then
+        local kind = fg and agent_kind(fg, commands)
+        if kind then
             local titled, t = pcall(rex, run, 'block', 'call', '-b', b.block_id, 'title')
             table.insert(agents, {
                 id = b.block_id,
-                kind = fg.name,
+                kind = kind,
                 cwd = fg.cwd,
                 title = titled and t.title ~= '' and t.title or b.label,
             })
